@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade Submission - Virtual Classroom</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="#">Virtual Classroom</a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3">Welcome, {{ session.username }} (Instructor)</span>
+                <a class="nav-link text-white" href="{{ url_for('logout') }}">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('instructor_dashboard') }}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('instructor_courses') }}">My Courses</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('view_submissions', assignment_id=submission.assignment_id) }}">Submissions</a></li>
+                <li class="breadcrumb-item active">Grade Submission</li>
+            </ol>
+        </nav>
+
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>Grade Submission</h2>
+                    <a href="{{ url_for('view_submissions', assignment_id=submission.assignment_id) }}" class="btn btn-secondary">Back to Submissions</a>
+                </div>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <!-- Submission Details -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Submission Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Student:</strong> {{ submission.student_name }}</p>
+                                <p><strong>Assignment:</strong> {{ submission.assignment_title }}</p>
+                                <p><strong>Submitted:</strong> {{ submission.submitted_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Max Marks:</strong> {{ submission.max_marks }}</p>
+                                {% if submission.marks is not none %}
+                                    <p><strong>Current Grade:</strong> {{ submission.marks }}/{{ submission.max_marks }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        {% if submission.submission_text %}
+                        <div class="mt-3">
+                            <label class="form-label"><strong>Submission Text:</strong></label>
+                            <div class="border p-3 bg-light rounded">
+                                {{ submission.submission_text|replace('\n', '<br>')|safe }}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if submission.file_path %}
+                        <div class="mt-3">
+                            <label class="form-label"><strong>Attached File:</strong></label>
+                            <div>
+                                <a href="{{ url_for('static', filename='uploads/' + submission.file_path) }}" 
+                                   target="_blank" class="btn btn-outline-primary btn-sm">
+                                    📎 Download Submitted File
+                                </a>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Grading Form -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Grading</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="marks" class="form-label">Marks *</label>
+                                        <input type="number" class="form-control" id="marks" name="marks" 
+                                               min="0" max="{{ submission.max_marks }}" 
+                                               value="{{ submission.marks if submission.marks else '' }}" 
+                                               required>
+                                        <div class="form-text">Enter marks between 0 and {{ submission.max_marks }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="feedback" class="form-label">Feedback</label>
+                                <textarea class="form-control" id="feedback" name="feedback" rows="6" 
+                                          placeholder="Provide constructive feedback to the student...">{{ submission.feedback if submission.feedback else '' }}</textarea>
+                                <div class="form-text">Your feedback will help the student improve their work</div>
+                            </div>
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <button type="reset" class="btn btn-outline-secondary me-md-2">Reset</button>
+                                <button type="submit" class="btn btn-success">Submit Grade</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Grading Tips -->
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h6>Grading Best Practices:</h6>
+                        <ul class="mb-0">
+                            <li>Be specific and constructive in your feedback</li>
+                            <li>Highlight both strengths and areas for improvement</li>
+                            <li>Reference the assignment criteria</li>
+                            <li>Provide examples for improvement when possible</li>
+                            <li>Maintain a professional and encouraging tone</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Upload Course Material - Virtual Classroom</title>
+    
+    <!-- Bootstrap CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3a0ca3;
+            --accent-color: #4cc9f0;
+            --success-color: #2ec4b6;
+            --light-bg: #f8f9fa;
+            --dark-text: #212529;
+            --border-radius: 12px;
+            --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            padding: 20px 0;
+            color: var(--dark-text);
+        }
+        
+        .upload-container {
+            max-width: 700px;
+            margin: 30px auto;
+            background: #fff;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+        }
+        
+        .upload-header {
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+        }
+        
+        .upload-header h1 {
+            margin: 0;
+            font-weight: 700;
+            font-size: 1.8rem;
+        }
+        
+        .upload-header p {
+            margin: 10px 0 0;
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+        
+        .upload-body {
+            padding: 30px;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--dark-text);
+        }
+        
+        .form-control, .form-select {
+            border-radius: 8px;
+            padding: 12px 15px;
+            border: 1px solid #e1e5ee;
+            transition: var(--transition);
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.25rem rgba(67, 97, 238, 0.15);
+        }
+        
+        .file-upload-area {
+            border: 2px dashed #c3cfe2;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            transition: var(--transition);
+            background-color: #f8f9fa;
+            cursor: pointer;
+        }
+        
+        .file-upload-area:hover, .file-upload-area.dragover {
+            border-color: var(--primary-color);
+            background-color: rgba(67, 97, 238, 0.05);
+        }
+        
+        .file-upload-icon {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+        
+        .file-upload-text {
+            margin-bottom: 15px;
+        }
+        
+        .file-upload-text h4 {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .file-upload-text p {
+            color: #6c757d;
+            margin: 0;
+        }
+        
+        .btn-browse {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+        
+        .btn-browse:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .file-info {
+            display: none;
+            background-color: #e8f4fd;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        
+        .file-info.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .file-details {
+            display: flex;
+            align-items: center;
+        }
+        
+        .file-icon {
+            font-size: 2rem;
+            margin-right: 15px;
+            color: var(--primary-color);
+        }
+        
+        .file-details-text {
+            flex-grow: 1;
+        }
+        
+        .file-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .file-size {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .btn-remove {
+            background: none;
+            border: none;
+            color: #dc3545;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .btn-remove:hover {
+            color: #a71e2a;
+            transform: scale(1.1);
+        }
+        
+        .form-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .btn-submit {
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(67, 97, 238, 0.3);
+        }
+        
+        .btn-submit:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .btn-back {
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: var(--transition);
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-back:hover {
+            background-color: #5a6268;
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .form-section {
+            margin-bottom: 25px;
+        }
+        
+        .form-section-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e9ecef;
+            color: var(--primary-color);
+        }
+        
+        .char-count {
+            font-size: 0.8rem;
+            text-align: right;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        
+        .file-types-info {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .upload-container {
+                margin: 15px;
+            }
+            
+            .upload-body {
+                padding: 20px;
+            }
+            
+            .form-footer {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .btn-submit, .btn-back {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="upload-container">
+        <div class="upload-header">
+            <h1><i class="fas fa-cloud-upload-alt me-2"></i>Upload Course Material</h1>
+            <p>Share learning resources with your students</p>
+        </div>
+        
+        <div class="upload-body">
+            <form method="POST" enctype="multipart/form-data">
+                <!-- Material Details Section -->
+                <div class="form-section">
+                    <h3 class="form-section-title"><i class="fas fa-info-circle me-2"></i>Material Details</h3>
+                    
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Title *</label>
+                        <input type="text" id="title" name="title" class="form-control" placeholder="Enter material title" required maxlength="100">
+                        <div class="char-count"><span id="titleCount">0</span>/100 characters</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description *</label>
+                        <textarea id="description" name="description" class="form-control" rows="4" placeholder="Provide a detailed description of this material" required maxlength="500"></textarea>
+                        <div class="char-count"><span id="descCount">0</span>/500 characters</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="category" class="form-label">Category</label>
+                        <select id="category" name="category" class="form-select">
+                            <option value="">Select a category</option>
+                            <option value="lecture">Lecture Notes</option>
+                            <option value="video">Video Lesson</option>
+                            <option value="assignment">Assignment</option>
+                            <option value="reading">Reading Material</option>
+                            <option value="exercise">Practice Exercise</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- File Upload Section -->
+                <div class="form-section">
+                    <h3 class="form-section-title"><i class="fas fa-file me-2"></i>File Upload</h3>
+                    
+                    <div class="file-upload-area" id="dropArea">
+                        <div class="file-upload-icon">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                        </div>
+                        <div class="file-upload-text">
+                            <h4>Drag & Drop your file here</h4>
+                            <p>or click to browse</p>
+                        </div>
+                        <button type="button" class="btn btn-browse">
+                            <i class="fas fa-folder-open me-2"></i>Browse Files
+                        </button>
+                        <input type="file" id="fileInput" name="file" class="d-none" accept=".pdf,.doc,.docx,.ppt,.pptx,.mp4,.avi,.mov,.jpg,.jpeg,.png" required>
+                        <div class="file-types-info">
+                            Supported formats: PDF, DOC, PPT, MP4, AVI, MOV, JPG, PNG (Max: 100MB)
+                        </div>
+                    </div>
+                    
+                    <div class="file-info" id="fileInfo">
+                        <div class="file-details">
+                            <div class="file-icon">
+                                <i class="fas fa-file-pdf" id="fileIcon"></i>
+                            </div>
+                            <div class="file-details-text">
+                                <div class="file-name" id="fileName">No file selected</div>
+                                <div class="file-size" id="fileSize">-</div>
+                            </div>
+                            <button type="button" class="btn-remove" id="removeFile">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Form Actions -->
+                <div class="form-footer">
+                    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-back">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                    </a>
+                    <button type="submit" class="btn btn-submit">
+                        <i class="fas fa-upload me-2"></i>Upload Material
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elements
+            const fileInput = document.getElementById('fileInput');
+            const dropArea = document.getElementById('dropArea');
+            const fileInfo = document.getElementById('fileInfo');
+            const fileName = document.getElementById('fileName');
+            const fileSize = document.getElementById('fileSize');
+            const fileIcon = document.getElementById('fileIcon');
+            const removeFile = document.getElementById('removeFile');
+            const titleInput = document.getElementById('title');
+            const descInput = document.getElementById('description');
+            const titleCount = document.getElementById('titleCount');
+            const descCount = document.getElementById('descCount');
+            
+            // Character counters
+            titleInput.addEventListener('input', function() {
+                titleCount.textContent = this.value.length;
+            });
+            
+            descInput.addEventListener('input', function() {
+                descCount.textContent = this.value.length;
+            });
+            
+            // File upload handling
+            dropArea.addEventListener('click', function() {
+                fileInput.click();
+            });
+            
+            fileInput.addEventListener('change', function() {
+                handleFiles(this.files);
+            });
+            
+            // Drag and drop functionality
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, preventDefaults, false);
+            });
+            
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropArea.addEventListener(eventName, highlight, false);
+            });
+            
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, unhighlight, false);
+            });
+            
+            function highlight() {
+                dropArea.classList.add('dragover');
+            }
+            
+            function unhighlight() {
+                dropArea.classList.remove('dragover');
+            }
+            
+            dropArea.addEventListener('drop', function(e) {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                handleFiles(files);
+            });
+            
+            // Remove file
+            removeFile.addEventListener('click', function() {
+                fileInput.value = '';
+                fileInfo.classList.remove('active');
+            });
+            
+            // Handle file selection
+            function handleFiles(files) {
+                if (files.length > 0) {
+                    const file = files[0];
+                    const fileSizeMB = (file.size / (1024 * 1024)).toFixed(2);
+                    
+                    // Validate file size (max 100MB)
+                    if (file.size > 100 * 1024 * 1024) {
+                        alert('File size exceeds the maximum limit of 100MB. Please choose a smaller file.');
+                        return;
+                    }
+                    
+                    // Set file info
+                    fileName.textContent = file.name;
+                    fileSize.textContent = `${fileSizeMB} MB`;
+                    
+                    // Set file icon based on type
+                    const fileType = file.type;
+                    if (fileType.includes('pdf')) {
+                        fileIcon.className = 'fas fa-file-pdf';
+                    } else if (fileType.includes('video')) {
+                        fileIcon.className = 'fas fa-file-video';
+                    } else if (fileType.includes('image')) {
+                        fileIcon.className = 'fas fa-file-image';
+                    } else if (fileType.includes('word') || fileType.includes('document')) {
+                        fileIcon.className = 'fas fa-file-word';
+                    } else if (fileType.includes('powerpoint') || fileType.includes('presentation')) {
+                        fileIcon.className = 'fas fa-file-powerpoint';
+                    } else {
+                        fileIcon.className = 'fas fa-file';
+                    }
+                    
+                    // Show file info
+                    fileInfo.classList.add('active');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

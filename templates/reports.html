@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Reports - Admin Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .sidebar {
+            min-height: 100vh;
+            background-color: #343a40;
+        }
+
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            padding: 10px;
+            display: block;
+        }
+
+        .sidebar a:hover {
+            background-color: #495057;
+        }
+
+        .sidebar a.active {
+            background-color: #007bff;
+        }
+
+        .stat-card {
+            border-radius: 10px;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .report-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .table-responsive {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .badge-access {
+            background-color: #28a745;
+        }
+
+        .badge-pending {
+            background-color: #ffc107;
+            color: #000;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">Admin Dashboard - Reports</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <span class="navbar-text text-light me-3">
+                            Welcome, {{ session['username'] }}
+                        </span>
+                    </li>
+                    <li class="nav-item">
+                        <a class="btn btn-outline-light" href="/logout">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Layout: Sidebar + Main -->
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 d-md-block bg-dark sidebar collapse">
+                <div class="position-sticky pt-3">
+                    <a href="/admin_dashboard">Dashboard</a>
+                    <a href="/upload-content">Upload Content</a>
+                    <a href="/courses">Manage Courses</a>
+                    <a href="/view_Student">View Student</a>
+                    <a href="/reports" class="active">Reports</a>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+                <!-- Page Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h1 class="h2">System Reports & Analytics</h1>
+                    <button class="btn btn-primary" onclick="window.print()">
+                        <i class="fas fa-print"></i> Print Reports
+                    </button>
+                </div>
+
+                <!-- Statistics Cards -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-3">
+                        <div class="card stat-card text-white bg-primary">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h5 class="card-title">Total Students</h5>
+                                        <h2 class="display-4">{{ total_students }}</h2>
+                                    </div>
+                                    <div class="align-self-center">
+                                        <i class="fas fa-users fa-3x"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card stat-card text-white bg-success">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h5 class="card-title">Total Instructors</h5>
+                                        <h2 class="display-4">{{ total_instructors }}</h2>
+                                    </div>
+                                    <div class="align-self-center">
+                                        <i class="fas fa-chalkboard-teacher fa-3x"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card stat-card text-white bg-warning">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h5 class="card-title">Total Materials</h5>
+                                        <h2 class="display-4">{{ total_materials }}</h2>
+                                    </div>
+                                    <div class="align-self-center">
+                                        <i class="fas fa-file-alt fa-3x"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card stat-card text-white bg-info">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h5 class="card-title">Colleges</h5>
+                                        <h2 class="display-4">{{ total_colleges }}</h2>
+                                    </div>
+                                    <div class="align-self-center">
+                                        <i class="fas fa-university fa-3x"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Student Reports Section -->
+                <div class="report-section">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h3 class="text-primary">
+                            <i class="fas fa-user-graduate"></i> Student Activity Report
+                        </h3>
+                        <span class="badge bg-primary">Total: {{ student_reports|length }} Students</span>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table id="studentTable" class="table table-striped table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Student Name</th>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>College</th>
+                                    <th>Materials Accessed</th>
+                                    <th>Last Activity</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for student in student_reports %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    <td><strong>{{ student.fullname }}</strong></td>
+                                    <td>{{ student.username }}</td>
+                                    <td>{{ student.email }}</td>
+                                    <td>{{ student.college or 'N/A' }}</td>
+                                    <td>
+                                        <span class="badge bg-info">{{ student.materials_accessed }}</span>
+                                    </td>
+                                    <td>
+                                        {% if student.last_access %}
+                                            {{ student.last_access.strftime('%Y-%m-%d %H:%M') }}
+                                        {% else %}
+                                            <span class="text-muted">No activity</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if student.materials_accessed > 0 %}
+                                            <span class="badge badge-access">Active</span>
+                                        {% else %}
+                                            <span class="badge badge-pending">Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tutorial Reports Section -->
+                <div class="report-section">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h3 class="text-success">
+                            <i class="fas fa-book"></i> Tutorial & Material Report
+                        </h3>
+                        <span class="badge bg-success">Total: {{ tutorial_reports|length }} Materials</span>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table id="tutorialTable" class="table table-striped table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Material Title</th>
+                                    <th>Description</th>
+                                    <th>Uploaded By</th>
+                                    <th>Upload Date</th>
+                                    <th>File Type</th>
+                                    <th>Total Students</th>
+                                    <th>Access Rate</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for tutorial in tutorial_reports %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    <td><strong>{{ tutorial.title }}</strong></td>
+                                    <td>{{ tutorial.description or 'No description' }}</td>
+                                    <td>{{ tutorial.uploaded_by }}</td>
+                                    <td>{{ tutorial.upload_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td>
+                                        {% if tutorial.file_path %}
+                                            {% if tutorial.file_path.endswith('.pdf') %}
+                                                <span class="badge bg-danger">PDF</span>
+                                            {% elif tutorial.file_path.endswith(('.mp4', '.avi', '.mov')) %}
+                                                <span class="badge bg-primary">Video</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">File</span>
+                                            {% endif %}
+                                        {% else %}
+                                            <span class="text-muted">No file</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ tutorial.total_students }}</td>
+                                    <td>
+                                        {% set access_rate = (tutorial.accessed_by / tutorial.total_students * 100) if tutorial.total_students > 0 else 0 %}
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar {% if access_rate > 70 %}bg-success{% elif access_rate > 40 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                                 role="progressbar" 
+                                                 style="width: {{ access_rate }}%;"
+                                                 aria-valuenow="{{ access_rate }}" 
+                                                 aria-valuemin="0" 
+                                                 aria-valuemax="100">
+                                                {{ "%.1f"|format(access_rate) }}%
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Summary Section -->
+                <div class="report-section">
+                    <h3 class="text-info mb-4">
+                        <i class="fas fa-chart-bar"></i> System Summary
+                    </h3>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header bg-info text-white">
+                                    <h5 class="mb-0">Platform Overview</h5>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="list-group list-group-flush">
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            Total Registered Users
+                                            <span class="badge bg-primary rounded-pill">{{ total_students + total_instructors }}</span>
+                                        </li>
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            Active Students
+                                            <span class="badge bg-success rounded-pill">
+                                                {{ student_reports|selectattr('materials_accessed', '>', 0)|list|length }}
+                                            </span>
+                                        </li>
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            Total Learning Materials
+                                            <span class="badge bg-warning rounded-pill">{{ total_materials }}</span>
+                                        </li>
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            Colleges Represented
+                                            <span class="badge bg-info rounded-pill">{{ total_colleges }}</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header bg-success text-white">
+                                    <h5 class="mb-0">Recent Activity</h5>
+                                </div>
+                                <div class="card-body">
+                                    {% if tutorial_reports %}
+                                    <div class="mb-3">
+                                        <strong>Latest Material:</strong> {{ tutorial_reports[0].title }}
+                                        <br>
+                                        <small class="text-muted">
+                                            Uploaded by {{ tutorial_reports[0].uploaded_by }} on 
+                                            {{ tutorial_reports[0].upload_date.strftime('%Y-%m-%d') }}
+                                        </small>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    <div class="mb-3">
+                                        <strong>Platform Status:</strong>
+                                        <span class="badge bg-success">Operational</span>
+                                    </div>
+                                    
+                                    <div>
+                                        <strong>Report Generated:</strong>
+                                        <br>
+                                        <small class="text-muted">{{ now.strftime('%Y-%m-%d %H:%M:%S') if now else 'Current time' }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Font Awesome -->
+    <script src="https://kit.fontawesome.com/your-fontawesome-kit.js"></script>
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- DataTables -->
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+
+    <script>
+        // Initialize DataTables
+        $(document).ready(function() {
+            $('#studentTable').DataTable({
+                "pageLength": 10,
+                "order": [[0, 'asc']]
+            });
+            
+            $('#tutorialTable').DataTable({
+                "pageLength": 10,
+                "order": [[0, 'asc']]
+            });
+        });
+
+        // Add current date to the report
+        document.addEventListener('DOMContentLoaded', function() {
+            const now = new Date();
+            const dateTimeString = now.toLocaleString();
+            // You can display this in your summary section
+            console.log('Report generated at:', dateTimeString);
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Management - Virtual Classroom</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .students-table {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .table th {
+            background: #2c3e50;
+            color: white;
+            border: none;
+            padding: 1rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .table td {
+            padding: 1rem;
+            vertical-align: middle;
+            border-color: #e9ecef;
+        }
+
+        .student-row:hover {
+            background-color: #f8f9fa;
+        }
+
+        .student-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .stats-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .btn-custom {
+            border-radius: 6px;
+            padding: 0.5rem 1.5rem;
+            font-weight: 500;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .college-badge {
+            background: #e9ecef;
+            color: #495057;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-4">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="h3 mb-2">
+                        <i class="fas fa-users me-2"></i>Student Management
+                    </h1>
+                    <p class="mb-0 opacity-75">All registered students in the system</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <span class="badge bg-light text-dark fs-6">
+                        {{ students|length }} Student{% if students|length != 1 %}s{% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-card">
+            <div class="row text-center">
+                <div class="col-md-3">
+                    <h5 class="text-primary mb-1">{{ students|length }}</h5>
+                    <small class="text-muted">Total Students</small>
+                </div>
+                <div class="col-md-3">
+                    <h5 class="text-success mb-1">
+                        {% set unique_colleges = students|map(attribute='college')|unique|list %}
+                        {{ unique_colleges|length }}
+                    </h5>
+                    <small class="text-muted">Colleges</small>
+                </div>
+                <div class="col-md-3">
+                    <h5 class="text-warning mb-1">
+                        {% if students|length > 0 %}
+                            {{ (students|length / unique_colleges|length)|round(1) }}
+                        {% else %}
+                            0
+                        {% endif %}
+                    </h5>
+                    <small class="text-muted">Avg per College</small>
+                </div>
+                <div class="col-md-3">
+                    <h5 class="text-info mb-1">
+                        {% set current_year = now.year if now is defined else 2024 %}
+                        {% set recent_students = students|selectattr('created_at', 'defined')|selectattr('created_at', 'ge', now.replace(year=current_year-1))|list if now is defined else students %}
+                        {{ recent_students|length }}
+                    </h5>
+                    <small class="text-muted">Active This Year</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Students Table -->
+        {% if students %}
+        <div class="students-table">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th style="width: 60px;">#</th>
+                            <th>Student</th>
+                            <th>Contact</th>
+                            <th>College</th>
+                            <th>Username</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr class="student-row">
+                            <td>
+                                <div class="student-avatar">
+                                    {{ student.fullname[0] if student.fullname else 'U' }}
+                                </div>
+                            </td>
+                            <td>
+                                <div>
+                                    <strong class="d-block">{{ student.fullname }}</strong>
+                                    <small class="text-muted">ID: {{ student.id }}</small>
+                                </div>
+                            </td>
+                            <td>
+                                <div>
+                                    <div class="mb-1">
+                                        <i class="fas fa-envelope me-1 text-muted"></i>
+                                        {{ student.email }}
+                                    </div>
+                                    {% if student.mobile %}
+                                    <div class="text-muted small">
+                                        <i class="fas fa-phone me-1"></i>
+                                        {{ student.mobile }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                <span class="college-badge">
+                                    {{ student.college }}
+                                </span>
+                            </td>
+                            <td>
+                                <code class="text-dark">{{ student.username }}</code>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <!-- Empty State -->
+        <div class="empty-state">
+            <div class="empty-state-icon mb-3">
+                <i class="fas fa-users fa-3x text-muted"></i>
+            </div>
+            <h4 class="text-muted mb-3">No Students Found</h4>
+            <p class="text-muted mb-4">
+                There are no students registered in the system yet.
+            </p>
+        </div>
+        {% endif %}
+
+        <!-- Back Button -->
+        <div class="text-center mt-4">
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary btn-custom">
+                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
