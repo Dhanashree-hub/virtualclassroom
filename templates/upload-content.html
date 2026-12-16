@@ -295,26 +295,22 @@
             <h1><i class="fas fa-cloud-upload-alt me-2"></i>Upload Course Material</h1>
             <p>Share learning resources with your students</p>
         </div>
-        
         <div class="upload-body">
             <form method="POST" enctype="multipart/form-data">
                 <!-- Material Details Section -->
                 <div class="form-section">
                     <h3 class="form-section-title"><i class="fas fa-info-circle me-2"></i>Material Details</h3>
-                    
                     <div class="mb-3">
                         <label for="title" class="form-label">Title *</label>
                         <input type="text" id="title" name="title" class="form-control" placeholder="Enter material title" required maxlength="100">
                         <div class="char-count"><span id="titleCount">0</span>/100 characters</div>
                     </div>
-                    
                     <div class="mb-3">
                         <label for="description" class="form-label">Description *</label>
                         <textarea id="description" name="description" class="form-control" rows="4" placeholder="Provide a detailed description of this material" required maxlength="500"></textarea>
                         <div class="char-count"><span id="descCount">0</span>/500 characters</div>
                     </div>
-                    
-                    <div class="mb-3">
+                   <div class="mb-3">
                         <label for="category" class="form-label">Category</label>
                         <select id="category" name="category" class="form-select">
                             <option value="">Select a category</option>
